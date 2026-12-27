@@ -48,17 +48,16 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796528468,
-        "narHash": "sha256-EtxY3fMDXxaYvnjyFUwI+j35dRoMy0MZxjlVZIZnrBc=",
+        "lastModified": 1798377353,
+        "narHash": "sha256-RTh4lmVg84Ixs5i4/YqHlokwrdwnpweuVbyiuI86yb4=",
         "owner": "adamcik",
         "repo": "nix-tooling",
-        "rev": "c988da6686e37351371710d6f7e87ada3ba96e05",
+        "rev": "a60b722b311c22fcd7f81e545858bcf3d324292b",
         "type": "github"
       },
       "original": {
         "owner": "adamcik",
         "repo": "nix-tooling",
-        "rev": "c988da6686e37351371710d6f7e87ada3ba96e05",
         "type": "github"
       }
     },
