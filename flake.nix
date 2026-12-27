@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    nix-tooling.url = "github:adamcik/nix-tooling/c988da6686e37351371710d6f7e87ada3ba96e05";
+    nix-tooling.url = "github:adamcik/nix-tooling";
     nix-tooling.inputs.nixpkgs.follows = "nixpkgs";
     pyproject-nix = {
       url = "github:pyproject-nix/pyproject.nix";
