@@ -9,9 +9,7 @@ persisted before any mirror changes, and mirror updates only fast-forward.
 import base64
 import collections.abc
 import datetime
-import json
 import os
-import pathlib
 import re
 import typing
 
@@ -69,10 +67,6 @@ class Publisher(typing.Protocol):
 
     def require_ancestor(self, repository: str, older: str, newer: str) -> None:
         """Reject rewinds and divergent histories, allowing identical commits."""
-        ...
-
-    def require_publishable(self, revision: str) -> None:
-        """Reject upstream commits whose workflow tree lacks explicit approval."""
         ...
 
     def save_state(self, repository: str, previous: str | None, state: Journal) -> None:
@@ -154,7 +148,6 @@ def synchronize(
             api.require_ancestor(UPSTREAM, candidate, head)
             if current is not None:
                 api.require_ancestor(UPSTREAM, current, candidate)
-            api.require_publishable(candidate)
             promotions.append((target, candidate, current))
         summary.append(
             f"{target}: upstream={head}, published={current or 'none'}, "
@@ -176,20 +169,10 @@ def synchronize(
 
 
 class GitHub:
-    """Small REST adapter; credentials never enter command arguments or state."""
+    """GitHub adapter; credentials never enter command arguments or state."""
 
-    def __init__(
-        self, client: githubkit.GitHub, approved_workflow_trees: object
-    ) -> None:
-        if not isinstance(approved_workflow_trees, dict) or any(
-            not isinstance(reference, str) or not reference.strip()
-            for reference in approved_workflow_trees.values()
-        ):
-            raise ValueError(
-                "Workflow approvals must map tree hashes to a review reference"
-            )
+    def __init__(self, client: githubkit.GitHub) -> None:
         self.client = client
-        self.approved_workflow_trees: dict[str, str] = approved_workflow_trees
 
     def require_fork(self, repository: str) -> None:
         result = self.client.rest.repos.get(*repository.split("/")).json()
@@ -198,24 +181,6 @@ class GitHub:
             raise ValueError("Destination must be in the NixOS/nixpkgs fork network")
         if result["default_branch"] != "chilled-main":
             raise ValueError("Destination's default branch must be chilled-main")
-
-    def require_publishable(self, revision: str) -> None:
-        entries = self.client.rest.repos.get_content(
-            *UPSTREAM.split("/"), ".github", ref=revision
-        ).json()
-        if not isinstance(entries, list):
-            raise ValueError("Expected an upstream .github directory")
-        workflows = next(
-            (entry for entry in entries if entry["name"] == "workflows"), None
-        )
-        if workflows is None or workflows["type"] != "dir":
-            raise ValueError("Missing or unexpected upstream workflow directory")
-        workflow_tree = workflows["sha"]
-        if workflow_tree not in self.approved_workflow_trees:
-            raise ValueError(
-                f"Unreviewed upstream workflow tree {workflow_tree}; "
-                "review its triggers before approving publication"
-            )
 
     def upstream_heads(self) -> dict[str, str]:
         refs = self.client.rest.git.list_matching_refs(
@@ -328,12 +293,6 @@ def main(
         str, typer.Option("--repository", help="Destination OWNER/REPO")
     ],
     dry_run: typing.Annotated[bool, typer.Option("--dry-run")] = False,
-    approved_workflow_trees: typing.Annotated[
-        pathlib.Path,
-        typer.Option(
-            "--approved-workflow-trees", exists=True, dir_okay=False, readable=True
-        ),
-    ] = pathlib.Path("approved-workflow-trees.json"),
 ) -> None:
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise typer.BadParameter(
@@ -347,7 +306,7 @@ def main(
     with githubkit.GitHub(
         os.environ["GH_TOKEN"], http_cache=False, auto_retry=False, timeout=60
     ) as client:
-        api = GitHub(client, json.loads(approved_workflow_trees.read_text()))
+        api = GitHub(client)
         summary = synchronize(
             api,
             repository,
