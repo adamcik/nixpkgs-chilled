@@ -5,7 +5,6 @@ import collections.abc
 import copy
 import datetime
 import json
-import pathlib
 
 import githubkit.exception
 import httpx
@@ -44,7 +43,6 @@ def test_help_needs_no_credentials_or_network(runner: testing.CliRunner) -> None
     for option in (
         "--repository",
         "--dry-run",
-        "--approved-workflow-trees",
     ):
         assert option in result.output
 
@@ -62,24 +60,6 @@ def test_invalid_and_upstream_destinations_are_rejected(
     result = runner.invoke(chill.app, ["--repository", repository])
     assert result.exit_code == 2, result.output
     assert "--repository" in result.output
-
-
-def test_missing_configuration_is_rejected_before_network_access(
-    runner: testing.CliRunner, tmp_path: pathlib.Path
-) -> None:
-    result = runner.invoke(
-        chill.app,
-        [
-            "--repository",
-            _REPOSITORY,
-            "--approved-workflow-trees",
-            str(tmp_path / "missing.json"),
-            "--dry-run",
-        ],
-    )
-    assert result.exit_code == 2, result.output
-    assert "--approved-workflow-trees" in result.output
-    assert "does not exist" in result.output
 
 
 def test_first_observation_waits_even_when_commit_is_old(api: MemoryGitHub) -> None:
@@ -160,17 +140,6 @@ def test_standalone_destination_is_rejected(api: MemoryGitHub) -> None:
     with pytest.raises(ValueError, match="fork network"):
         _run_at(api, _NOW)
     assert api.saved is None
-
-
-@pytest.mark.parametrize("dry_run", [False, True])
-def test_unapproved_workflow_blocks_publication_and_dry_run(
-    api: MemoryGitHub, dry_run: bool
-) -> None:
-    _run_at(api, _NOW)
-    api.approved = False
-    with pytest.raises(ValueError, match="Unreviewed"):
-        _run_at(api, _NOW + 7 * _DAY, dry_run=dry_run)
-    assert _mirror(api) is None
 
 
 def test_partial_publication_preserves_age_and_is_retryable(api: MemoryGitHub) -> None:
@@ -304,16 +273,6 @@ def test_only_supported_channels_are_discovered(api: MemoryGitHub) -> None:
 
 
 @pytest.mark.parametrize(
-    "approved", [["reviewed"], {"reviewed": ""}, {"reviewed": None}]
-)
-def test_workflow_approvals_require_a_map_with_review_references(
-    approved: object,
-) -> None:
-    with pytest.raises(ValueError, match="review reference"):
-        chill.GitHub(githubkit.GitHub(), approved)
-
-
-@pytest.mark.parametrize(
     ("metadata", "valid"),
     [
         ({"fork": False}, False),
@@ -401,28 +360,6 @@ def test_concurrent_update_prevents_write() -> None:
     with pytest.raises(ValueError, match="Concurrent update"):
         api.publish_mirror(_REPOSITORY, "chilled-nixos-unstable", "new", "old")
     assert http.requests == [None]
-
-
-@pytest.mark.parametrize(("tree", "valid"), [("reviewed", True), ("changed", False)])
-def test_workflow_approval_is_read_by_immutable_upstream_revision(
-    tree: str, valid: bool
-) -> None:
-    api, _ = _http_api(
-        [
-            (
-                "GET",
-                f"repos/{chill.UPSTREAM}/contents/.github?ref=upstream-sha",
-                200,
-                [{"name": "workflows", "type": "dir", "sha": tree}],
-            )
-        ],
-        approved={"reviewed": "review reference"},
-    )
-    if valid:
-        api.require_publishable("upstream-sha")
-    else:
-        with pytest.raises(ValueError, match="Unreviewed"):
-            api.require_publishable("upstream-sha")
 
 
 @pytest.mark.parametrize("timestamp", [_NOW.isoformat(), "2026-12-10T00:00:00"])
@@ -523,9 +460,7 @@ def _ref_response(sha: str) -> dict[str, object]:
 _Responses = collections.abc.Iterable[tuple[str, str, int, object]]
 
 
-def _http_api(
-    responses: _Responses, *, approved: dict[str, str] | None = None
-) -> tuple[chill.GitHub, ScriptedHTTP]:
+def _http_api(responses: _Responses) -> tuple[chill.GitHub, ScriptedHTTP]:
     http = ScriptedHTTP(responses)
     client = githubkit.GitHub(
         "disposable-test-token",
@@ -533,7 +468,7 @@ def _http_api(
         http_cache=False,
         auto_retry=False,
     )
-    return chill.GitHub(client, approved or {}), http
+    return chill.GitHub(client), http
 
 
 class MemoryGitHub:
@@ -545,7 +480,6 @@ class MemoryGitHub:
             (chill.UPSTREAM, "nixos-unstable-small"): "a",
         }
         self.is_fork = True
-        self.approved = True
         self.saved: chill.Journal | None = None
         self.events: list[str] = []
         self.history = ["a", "b", "c", "d"]
@@ -562,10 +496,6 @@ class MemoryGitHub:
     def require_fork(self, repository: str) -> None:
         if not self.is_fork:
             raise ValueError("Destination must be in the NixOS/nixpkgs fork network")
-
-    def require_publishable(self, revision: str) -> None:
-        if not self.approved:
-            raise ValueError("Unreviewed upstream workflow tree")
 
     def ref(self, repository: str, branch: str) -> str | None:
         return self.heads.get((repository, branch))

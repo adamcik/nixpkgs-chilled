@@ -61,21 +61,16 @@ repository-wide secrets so upstream branches cannot access it by naming this sec
 Environment settings and App installation require separate provisioning before
 activation.
 
-App-generated ref updates can trigger upstream workflows. Before publication, the
-publisher requires the Git tree hash of `.github/workflows` in
-`approved-workflow-trees.json`. The map starts empty: publication is blocked until
-review. Approve a tree only after verifying that none of its workflows can run on
-mirror-branch pushes, including indirect workflow triggers. Store the review reference
-as the map's value. Any workflow change requires new review. The approval file must come
-from the trusted automation branch, not upstream.
+The publisher trusts the named upstream channels. It neither checks nor reruns upstream
+CI. GitHub can independently trigger workflows included in mirrored commits when the App
+updates a ref.
 
-The daily run reads branch tips, ancestry comparisons, workflow-directory metadata, and
-the small observation journal. It writes one state commit and updates eligible mirrors.
-Costs are API requests and runner startup rather than Nixpkgs transfer volume. The
-schedule requires Actions to be enabled on the fork; GitHub may disable scheduled
-workflows after prolonged repository inactivity. Watch run failures and missing daily
-runs through your monitoring system; this project does not provision an external
-monitor.
+The daily run reads branch tips, ancestry comparisons, and the observation journal. It
+writes one state commit and updates eligible mirrors. Costs are API requests and runner
+startup rather than Nixpkgs transfer volume. The schedule requires Actions to be enabled
+on the fork; GitHub may disable scheduled workflows after prolonged repository
+inactivity. Watch run failures and missing daily runs through your monitoring system;
+this project does not provision an external monitor.
 
 Cooldowns provide reaction time, not vulnerability screening. They also delay security
 fixes. If an urgent fix cannot wait, explicitly review and pin an upstream revision in
