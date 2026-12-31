@@ -5,10 +5,6 @@
       "upstream": "nixos-26.05",
       "observations": [
         {
-          "rev": "9412c2842aee838d1bcee360844529da829c1c21",
-          "first_seen": "2026-12-21T19:14:28.215891Z"
-        },
-        {
           "rev": "d2459b10f99a84d4807eb2be29a0bb2ff2330323",
           "first_seen": "2026-12-23T06:36:07.954015Z"
         },
@@ -23,16 +19,16 @@
         {
           "rev": "404a3a3e461a61a380b1aea9655c4bf1012e4b01",
           "first_seen": "2026-12-30T06:36:55.153087Z"
+        },
+        {
+          "rev": "2709090f5307336e6701fbf51eec560a40a57d48",
+          "first_seen": "2026-12-31T06:37:45.525609Z"
         }
       ]
     },
     "chilled-nixos-26.05-small": {
       "upstream": "nixos-26.05-small",
       "observations": [
-        {
-          "rev": "d2459b10f99a84d4807eb2be29a0bb2ff2330323",
-          "first_seen": "2026-12-22T06:35:22.960580Z"
-        },
         {
           "rev": "07f2baf5255bd822d6e6b0e5eaa20848ec57122d",
           "first_seen": "2026-12-23T06:36:08.829491Z"
@@ -60,6 +56,10 @@
         {
           "rev": "78dfa1a444aacff3636fad0ac6f96c3eb3ff6017",
           "first_seen": "2026-12-30T06:36:57.642454Z"
+        },
+        {
+          "rev": "2709090f5307336e6701fbf51eec560a40a57d48",
+          "first_seen": "2026-12-31T06:37:47.225135Z"
         }
       ]
     },
@@ -85,16 +85,16 @@
         {
           "rev": "2b3e32f383b898dd2d63f0133062d3f176925674",
           "first_seen": "2026-12-30T06:37:00.408769Z"
+        },
+        {
+          "rev": "02a9f7a576edafdffba565cbfd9fabf5996e88f6",
+          "first_seen": "2026-12-31T06:37:50.163965Z"
         }
       ]
     },
     "chilled-nixos-26.11-small": {
       "upstream": "nixos-26.11-small",
       "observations": [
-        {
-          "rev": "e269cbe52530770e1c1ec2111dfad8742a4d5686",
-          "first_seen": "2026-12-22T06:35:23.946579Z"
-        },
         {
           "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
           "first_seen": "2026-12-23T06:36:10.210292Z"
@@ -118,6 +118,10 @@
         {
           "rev": "98f27b1973ce7c64b52ef5279b443ac8ce8a93b1",
           "first_seen": "2026-12-30T06:37:01.841086Z"
+        },
+        {
+          "rev": "235f55a2b71123cf6f63672115f4dcd7f9e7283a",
+          "first_seen": "2026-12-31T06:37:51.790299Z"
         }
       ]
     },
@@ -139,16 +143,16 @@
         {
           "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
           "first_seen": "2026-12-30T06:37:06.146665Z"
+        },
+        {
+          "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+          "first_seen": "2026-12-31T06:37:53.646405Z"
         }
       ]
     },
     "chilled-nixos-unstable-small": {
       "upstream": "nixos-unstable-small",
       "observations": [
-        {
-          "rev": "41313869bff02ea15daf55894dbfa311bb6af095",
-          "first_seen": "2026-12-22T06:35:26.098362Z"
-        },
         {
           "rev": "fecad1098bcebbae80e4954b6fc1c8733a30027f",
           "first_seen": "2026-12-23T06:36:11.929680Z"
@@ -172,9 +176,13 @@
         {
           "rev": "acf3676283b53f55f06441b698be32346e6bfe8c",
           "first_seen": "2026-12-30T06:37:08.517024Z"
+        },
+        {
+          "rev": "73b8f559995d5612a113631cb6a305501adac263",
+          "first_seen": "2026-12-31T06:37:56.441350Z"
         }
       ]
     }
   },
-  "checked_at": "2026-12-30T06:36:53.311772Z"
+  "checked_at": "2026-12-31T06:37:43.717210Z"
 }
