@@ -10,6 +10,7 @@ workflows:
         - 'astral-sh/setup-uv@v7.6.0'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
+        - 'adamcik/nix-tooling@7a3439fd69443c6658da99562a5e66e25833b719'
         - 'adamcik/nix-tooling@main'
 dependencies:
     'actions/checkout@v7.0.1':
@@ -22,6 +23,11 @@ dependencies:
         commit: 'sha1-f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
         owner_id: 44036562
         repo_id: 642580244
+    'adamcik/nix-tooling@7a3439fd69443c6658da99562a5e66e25833b719':
+        ref: 'main'
+        commit: 'sha1-7a3439fd69443c6658da99562a5e66e25833b719'
+        owner_id: 82534
+        repo_id: 1361504018
     'adamcik/nix-tooling@main':
         ref: 'main'
         commit: 'sha1-c988da6686e37351371710d6f7e87ada3ba96e05'

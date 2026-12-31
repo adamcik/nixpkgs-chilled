@@ -5,16 +5,18 @@ on:
     branches: [chilled-main]
   push:
     branches: [chilled-main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/chilled-main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -22,6 +24,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: adamcik/nix-tooling/actions/verify-actions-lock@main
+      # The PR merge commit includes both event parents. Fetching all refs would
+      # also pull in hundreds of unrelated Nixpkgs branches.
+      - name: Fetch complete event history
+        run: git fetch --no-tags --unshallow origin "$GITHUB_SHA"
       - uses: adamcik/nix-tooling/actions/nix-setup@main
+      - uses: adamcik/nix-tooling/actions/secret-scan@7a3439fd69443c6658da99562a5e66e25833b719
+        with:
+          mode: ${{ github.event_name == 'pull_request' && 'changes' || 'full' }}
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
       - run: nix fmt -- --ci
       - run: nix flake check
